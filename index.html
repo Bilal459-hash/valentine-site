@@ -24,6 +24,7 @@
         font-size: 36px;
         color: white;
         margin-bottom: 30px;
+        max-width: 600px;
     }
 
     button {
@@ -34,17 +35,22 @@
         cursor: pointer;
         margin: 10px;
         transition: 0.3s;
+        position: relative;
     }
 
     #yesBtn {
         background-color: #ff4d6d;
         color: white;
+        z-index: 10;
     }
 
     #noBtn {
         background-color: white;
         color: #ff4d6d;
         position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
     }
 
     .message {
@@ -52,19 +58,39 @@
         color: white;
         margin-top: 20px;
         display: none;
+        max-width: 600px;
     }
 
-    .confetti {
+    .confetti, .balloon {
         position: absolute;
-        width: 10px;
-        height: 10px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
         opacity: 0.8;
         animation: fall 3s linear forwards;
+    }
+
+    .balloon {
+        width: 25px;
+        height: 35px;
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        animation: floatUp 4s linear forwards;
     }
 
     @keyframes fall {
         to {
             transform: translateY(100vh) rotate(720deg);
+            opacity: 0;
+        }
+    }
+
+    @keyframes floatUp {
+        0% {
+            transform: translateY(100vh);
+            opacity: 1;
+        }
+        100% {
+            transform: translateY(-50px);
             opacity: 0;
         }
     }
@@ -77,32 +103,46 @@
     <button id="yesBtn">Yes</button>
     <button id="noBtn">No</button>
     <div class="message" id="loveMessage">
-        YAYYYYYY! I'm coming to see my love tomorrow 💖
+        YAYYYYYYYYY yayyyy yayyy yayyy yayy I'm coming to see my love tomorrow 💖
     </div>
 </div>
+
+<audio id="loveSong" src="https://www.dropbox.com/s/yourfile/Ed_Sheeran_Perfect.mp3?dl=1"></audio>
 
 <script>
 const noBtn = document.getElementById("noBtn");
 const yesBtn = document.getElementById("yesBtn");
 const message = document.getElementById("loveMessage");
+const song = document.getElementById("loveSong");
 
+// Move No button when hovering or trying to click
 noBtn.addEventListener("mouseover", moveButton);
 noBtn.addEventListener("click", moveButton);
 
 function moveButton() {
-    const x = Math.random() * (window.innerWidth - 100);
-    const y = Math.random() * (window.innerHeight - 50);
+    const btnWidth = noBtn.offsetWidth;
+    const btnHeight = noBtn.offsetHeight;
+    const maxX = window.innerWidth - btnWidth;
+    const maxY = window.innerHeight - btnHeight;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
     noBtn.style.left = x + "px";
     noBtn.style.top = y + "px";
 }
 
+// Yes button click
 yesBtn.addEventListener("click", function() {
     message.style.display = "block";
+    song.play();
     createConfetti();
+    createBalloons();
 });
 
+// Confetti effect
 function createConfetti() {
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 100; i++) {
         const confetti = document.createElement("div");
         confetti.classList.add("confetti");
         confetti.style.left = Math.random() * window.innerWidth + "px";
@@ -117,8 +157,25 @@ function createConfetti() {
     }
 }
 
+// Balloon effect
+function createBalloons() {
+    for (let i = 0; i < 50; i++) {
+        const balloon = document.createElement("div");
+        balloon.classList.add("balloon");
+        balloon.style.left = Math.random() * window.innerWidth + "px";
+        balloon.style.backgroundColor = randomColor();
+        balloon.style.animationDuration = (Math.random() * 3 + 3) + "s";
+        document.body.appendChild(balloon);
+
+        setTimeout(() => {
+            balloon.remove();
+        }, 4000);
+    }
+}
+
+// Random colors for confetti and balloons
 function randomColor() {
-    const colors = ["#ff4d6d", "#ff85a1", "#ffc2d1", "#ffffff", "#ffd6e0"];
+    const colors = ["#ff4d6d", "#ff85a1", "#ffc2d1", "#ffffff", "#ffd6e0", "#ff69b4"];
     return colors[Math.floor(Math.random() * colors.length)];
 }
 </script>
